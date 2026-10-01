@@ -49,6 +49,14 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             <ul className="space-y-1.5 text-xs text-[#cdc2d7]">
               <li>
                 <button
+                  onClick={() => onNavigateTab && onNavigateTab('blog')}
+                  className="hover:text-[#d6baff] hover:underline text-left transition-colors font-semibold text-[#d6baff]"
+                >
+                  Academic Study Blog &amp; GPA Guides
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => onNavigateTab && onNavigateTab('bscs')}
                   className="hover:text-[#d6baff] hover:underline text-left transition-colors"
                 >

@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   LayoutGrid,
+  BookOpen,
   Sparkles,
   Binary,
   GraduationCap,
@@ -21,9 +22,9 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
 }) => {
   const tabs = [
     { id: 'dashboard' as NavTab, label: 'Home', icon: LayoutGrid },
+    { id: 'blog' as NavTab, label: 'Blog', icon: BookOpen },
     { id: 'ai_tools' as NavTab, label: 'AI Tools', icon: Sparkles },
     { id: 'bscs' as NavTab, label: 'BSCS', icon: Binary },
-    { id: 'masters_phd' as NavTab, label: 'PhD', icon: GraduationCap },
     { id: 'mdcat' as NavTab, label: 'MDCAT', icon: Stethoscope },
     { id: 'youtube' as NavTab, label: 'YouTube', icon: Youtube }
   ];

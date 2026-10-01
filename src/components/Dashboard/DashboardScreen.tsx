@@ -54,6 +54,16 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   const quickPortals = [
     {
+      id: 'blog' as NavTab,
+      title: 'Academic Study Blog',
+      subtitle: 'GPA blueprints, Top 5 AI tools, Feynman technique & exam guides',
+      icon: BookOpen,
+      color: 'from-amber-950/50 to-[#221a10]',
+      border: 'border-amber-500/30 hover:border-amber-500/60',
+      badge: 'New Articles',
+      badgeColor: 'bg-amber-500/20 text-amber-300'
+    },
+    {
       id: 'ai_tools' as NavTab,
       title: 'AI Academic Suite',
       subtitle: 'Problem solver, Flashcard generator, Big-O tracer & MDCAT MCQs',

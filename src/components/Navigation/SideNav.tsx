@@ -31,6 +31,7 @@ export const SideNav: React.FC<SideNavProps> = ({
 }) => {
   const mainNavItems = [
     { id: 'dashboard' as NavTab, label: 'Dashboard', icon: LayoutGrid, badge: '' },
+    { id: 'blog' as NavTab, label: 'Study Blog', icon: BookOpen, badge: 'New' },
     { id: 'ai_tools' as NavTab, label: 'AI Study Tools', icon: Sparkles, badge: '5 Tools' },
     { id: 'bscs' as NavTab, label: 'BSCS Core Hub', icon: Binary, badge: '10 Subj' },
     { id: 'masters_phd' as NavTab, label: 'MS & PhD Notes', icon: GraduationCap, badge: 'Doctoral' },

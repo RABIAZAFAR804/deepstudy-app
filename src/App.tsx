@@ -13,7 +13,8 @@ import {
   CommunityPost,
   SuggestedGroup,
   AppNotification,
-  AppTheme
+  AppTheme,
+  BlogPost
 } from './types';
 import {
   initialUserProfile,
@@ -30,6 +31,7 @@ import {
   mdcatPastPapersList,
   youtubeEducationalChannelsList
 } from './data/mockData';
+import { initialBlogPosts } from './data/blogData';
 import { THEMES } from './utils/themeConfig';
 import { usePWAInstall } from './hooks/usePWAInstall';
 
@@ -45,6 +47,8 @@ import { YouTubeHubScreen } from './components/YouTube/YouTubeHubScreen';
 import { SummariesScreen } from './components/Summaries/SummariesScreen';
 import { QuizzesScreen } from './components/Quizzes/QuizzesScreen';
 import { CommunityScreen } from './components/Community/CommunityScreen';
+import { BlogListingScreen } from './components/Blog/BlogListingScreen';
+import { BlogDetailScreen } from './components/Blog/BlogDetailScreen';
 import { AppFooter } from './components/Footer/AppFooter';
 
 import { LiveLectureSessionModal } from './components/Lecture/LiveLectureSessionModal';
@@ -63,6 +67,10 @@ export default function App() {
   const [suggestedGroups, setSuggestedGroups] = useState<SuggestedGroup[]>(initialSuggestedGroups);
   const [notifications, setNotifications] = useState<AppNotification[]>(initialNotifications);
   
+  // Blog state
+  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(initialBlogPosts);
+  const [selectedBlogPostId, setSelectedBlogPostId] = useState<string | null>(null);
+
   // Theme state - Only Dark & Light
   const [currentTheme, setCurrentTheme] = useState<AppTheme>('dark');
 
@@ -74,6 +82,77 @@ export default function App() {
   const [activeLiveLecture, setActiveLiveLecture] = useState<Lecture | null>(null);
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
   const [previewPdfFileName, setPreviewPdfFileName] = useState<string | null>(null);
+
+  // Handle URL synchronization for /blog, /blog/[id], #/blog, #/blog/[id]
+  useEffect(() => {
+    const parseUrlRoute = () => {
+      const hash = window.location.hash.toLowerCase();
+      const pathname = window.location.pathname.toLowerCase();
+
+      // Check hash-based routing first (#/blog or #/blog/some-id)
+      if (hash.startsWith('#/blog') || hash.startsWith('#blog')) {
+        setActiveTab('blog');
+        const parts = hash.replace(/^#\/?blog\/?/, '').split('/');
+        const articleId = parts[0];
+        if (articleId) {
+          setSelectedBlogPostId(articleId);
+        } else {
+          setSelectedBlogPostId(null);
+        }
+        return;
+      }
+
+      // Check path-based routing (/blog or /blog/some-id)
+      if (pathname.startsWith('/blog')) {
+        setActiveTab('blog');
+        const parts = pathname.replace(/^\/blog\/?/, '').split('/');
+        const articleId = parts[0];
+        if (articleId) {
+          setSelectedBlogPostId(articleId);
+        } else {
+          setSelectedBlogPostId(null);
+        }
+      }
+    };
+
+    parseUrlRoute();
+    window.addEventListener('popstate', parseUrlRoute);
+    window.addEventListener('hashchange', parseUrlRoute);
+
+    return () => {
+      window.removeEventListener('popstate', parseUrlRoute);
+      window.removeEventListener('hashchange', parseUrlRoute);
+    };
+  }, []);
+
+  const handleSelectBlogPost = (postId: string) => {
+    setSelectedBlogPostId(postId);
+    setActiveTab('blog');
+    window.history.pushState(null, '', `#/blog/${postId}`);
+  };
+
+  const handleBackToBlogListing = () => {
+    setSelectedBlogPostId(null);
+    window.history.pushState(null, '', '#/blog');
+  };
+
+  const handleTabChange = (tab: NavTab) => {
+    setActiveTab(tab);
+    if (tab === 'blog') {
+      window.history.pushState(null, '', selectedBlogPostId ? `#/blog/${selectedBlogPostId}` : '#/blog');
+    } else {
+      setSelectedBlogPostId(null);
+      if (window.location.hash.includes('blog')) {
+        window.history.pushState(null, '', window.location.pathname);
+      }
+    }
+  };
+
+  const handleLikeBlogPost = (postId: string) => {
+    setBlogPosts((prev) =>
+      prev.map((p) => (p.id === postId ? { ...p, likesCount: p.likesCount + 1 } : p))
+    );
+  };
 
   // Apply theme to document root
   useEffect(() => {
@@ -241,7 +320,7 @@ export default function App() {
         {/* Desktop Side Navigation */}
         <SideNav
           activeTab={activeTab}
-          onTabChange={setActiveTab}
+          onTabChange={handleTabChange}
           streakDays={user.streakDays}
           onOpenDownloadModal={() => setIsPwaModalOpen(true)}
         />
@@ -253,7 +332,7 @@ export default function App() {
               user={user}
               lectures={lectures}
               onJoinLecture={(lecture) => setActiveLiveLecture(lecture)}
-              onNavigateTab={setActiveTab}
+              onNavigateTab={handleTabChange}
               onOpenFocusMode={() => setIsFocusModalOpen(true)}
               onOpenDownloadModal={() => setIsPwaModalOpen(true)}
             />
@@ -261,7 +340,7 @@ export default function App() {
 
           {activeTab === 'ai_tools' && (
             <AIToolsScreen
-              onNavigateTab={setActiveTab}
+              onNavigateTab={handleTabChange}
               onOpenPdfModal={(fileName) => setPreviewPdfFileName(fileName)}
             />
           )}
@@ -321,17 +400,34 @@ export default function App() {
               onCreatePost={handleCreatePost}
             />
           )}
+
+          {activeTab === 'blog' && (
+            selectedBlogPostId && blogPosts.find((p) => p.id === selectedBlogPostId || p.slug === selectedBlogPostId) ? (
+              <BlogDetailScreen
+                post={blogPosts.find((p) => p.id === selectedBlogPostId || p.slug === selectedBlogPostId)!}
+                allPosts={blogPosts}
+                onBack={handleBackToBlogListing}
+                onSelectRelatedPost={handleSelectBlogPost}
+              />
+            ) : (
+              <BlogListingScreen
+                posts={blogPosts}
+                onSelectPost={handleSelectBlogPost}
+                onLikePost={handleLikeBlogPost}
+              />
+            )
+          )}
         </main>
       </div>
 
       {/* App License & Attribution Footer (© All Rights Reserved 2026 Rabia Zafar) */}
       <AppFooter
-        onNavigateTab={(tab) => setActiveTab(tab as NavTab)}
+        onNavigateTab={(tab) => handleTabChange(tab as NavTab)}
         onOpenDownloadModal={() => setIsPwaModalOpen(true)}
       />
 
       {/* Mobile Bottom Navigation Bar */}
-      <BottomNavBar activeTab={activeTab} onTabChange={setActiveTab} />
+      <BottomNavBar activeTab={activeTab} onTabChange={handleTabChange} />
 
       {/* Live Lecture Session Modal */}
       <LiveLectureSessionModal
@@ -366,7 +462,7 @@ export default function App() {
       <AIFloatingAssistant
         user={user}
         activeContext={activeTab.toUpperCase()}
-        onNavigateTab={(tab) => setActiveTab(tab as NavTab)}
+        onNavigateTab={(tab) => handleTabChange(tab as NavTab)}
       />
     </div>
   );

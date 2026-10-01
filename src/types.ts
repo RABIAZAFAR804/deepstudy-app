@@ -7,9 +7,68 @@ export type NavTab =
   | 'summaries'
   | 'quizzes'
   | 'youtube'
-  | 'community';
+  | 'community'
+  | 'blog';
 
 export type AppTheme = 'dark' | 'light';
+
+export interface BlogPostAuthor {
+  name: string;
+  role: string;
+  avatar: string;
+  bio?: string;
+}
+
+export interface BlogPostCallout {
+  title: string;
+  text: string;
+  type: 'tip' | 'warning' | 'quote' | 'formula';
+}
+
+export interface BlogPostSection {
+  heading: string;
+  subheading?: string;
+  body: string[];
+  bulletPoints?: string[];
+  callout?: BlogPostCallout;
+  codeSnippet?: {
+    code: string;
+    language: string;
+    caption?: string;
+  };
+}
+
+export interface BlogPostComment {
+  id: string;
+  authorName: string;
+  authorAvatar: string;
+  timeAgo: string;
+  content: string;
+  likes: number;
+}
+
+export interface BlogPost {
+  id: string;
+  title: string;
+  slug: string;
+  shortDescription: string;
+  category: 'Study Strategy' | 'AI & Tech' | 'Exam Prep' | 'Research & Thesis' | 'Productivity';
+  coverImage: string;
+  date: string;
+  readTime: string;
+  author: BlogPostAuthor;
+  tags: string[];
+  featured?: boolean;
+  content: {
+    intro: string;
+    sections: BlogPostSection[];
+    conclusion: string;
+    keyTakeaways: string[];
+  };
+  viewsCount: number;
+  likesCount: number;
+  comments?: BlogPostComment[];
+}
 
 export interface UserProfile {
   name: string;
