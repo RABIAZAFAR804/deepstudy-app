@@ -36,7 +36,7 @@ so the API key never reaches the browser.
 1. Get a free key from [Google AI Studio](https://aistudio.google.com/apikey).
 2. In Vercel: **Project Settings → Environment Variables**, add
    `GEMINI_API_KEY` for **Production** (optionally `GEMINI_MODEL` to override
-   the default `gemini-2.5-flash`).
+   the default `gemini-3.5-flash-lite`).
 3. **Redeploy.** Check `https://your-domain/api/health` — it should return
    `{"ok":true,"aiConfigured":true,...}`.
 

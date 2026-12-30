@@ -34,7 +34,7 @@ export const AI_MODES = {
 export const STRUCTURED_MODES = new Set(['solver', 'flashcards', 'code', 'mcq', 'paper']);
 
 export function aiModel() {
-  return process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  return process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 }
 
 export function aiConfigured() {
@@ -94,7 +94,6 @@ export async function callGemini({ mode, prompt, context }) {
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
       generationConfig: {
-        temperature: 0.4,
         maxOutputTokens: 2048,
         ...(STRUCTURED_MODES.has(mode) ? { responseMimeType: 'application/json' } : {}),
       },
