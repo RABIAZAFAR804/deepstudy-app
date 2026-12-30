@@ -28,6 +28,7 @@ export const BlogListingScreen: React.FC<BlogListingScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [likedPosts, setLikedPosts] = useState<Record<string, boolean>>({});
+  const [subscribed, setSubscribed] = useState(false);
 
   const categories = ['All', 'Study Strategy', 'AI & Tech', 'Productivity', 'Exam Prep'];
 
@@ -352,19 +353,27 @@ export const BlogListingScreen: React.FC<BlogListingScreenProps> = ({
               Get High-Yield Cheat Sheets &amp; Exam Tips in Your Inbox
             </h3>
             <p className="text-xs text-[#cdc2d7] leading-relaxed">
-              Curated by Rabia Zafar. Join 4,200+ students mastering Computer Science, MDCAT, and Graduate Research without stress.
+              Curated by Rabia Zafar for students mastering Computer Science, MDCAT, and Graduate Research without stress.
             </p>
           </div>
 
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              alert('Thank you for subscribing to DeepStudy Scholar Notes!');
+              const email = new FormData(e.currentTarget).get('email');
+              try {
+                const saved = JSON.parse(window.localStorage.getItem('deepstudy:v1:newsletter') || '[]');
+                if (email && !saved.includes(email)) saved.push(email);
+                window.localStorage.setItem('deepstudy:v1:newsletter', JSON.stringify(saved));
+              } catch { /* storage unavailable */ }
+              e.currentTarget.reset();
+              setSubscribed(true);
             }}
             className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto"
           >
             <input
               type="email"
+              name="email"
               required
               placeholder="Enter your student email..."
               className="px-4 py-2.5 rounded-xl text-xs bg-white/10 text-white placeholder-[#968da0] border border-white/15 focus:outline-none focus:border-[#9D5CFF] min-w-[240px]"
@@ -373,7 +382,7 @@ export const BlogListingScreen: React.FC<BlogListingScreenProps> = ({
               type="submit"
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#9D5CFF] to-[#7c3aed] text-white text-xs font-bold shadow-md hover:brightness-110 active:scale-95 transition-all whitespace-nowrap"
             >
-              Subscribe Free
+              {subscribed ? 'Saved ✓' : 'Subscribe Free'}
             </button>
           </form>
         </div>

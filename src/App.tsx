@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { loadSaved, saveSaved } from './utils/storage';
 import {
   NavTab,
   UserProfile,
@@ -38,17 +39,17 @@ import { usePWAInstall } from './hooks/usePWAInstall';
 import { TopAppBar } from './components/Navigation/TopAppBar';
 import { SideNav } from './components/Navigation/SideNav';
 import { BottomNavBar } from './components/Navigation/BottomNavBar';
-import { DashboardScreen } from './components/Dashboard/DashboardScreen';
-import { AIToolsScreen } from './components/AITools/AIToolsScreen';
-import { BSCSHubScreen } from './components/BSCS/BSCSHubScreen';
-import { MastersPhdScreen } from './components/MastersPhD/MastersPhdScreen';
-import { MDCATHubScreen } from './components/MDCAT/MDCATHubScreen';
-import { YouTubeHubScreen } from './components/YouTube/YouTubeHubScreen';
-import { SummariesScreen } from './components/Summaries/SummariesScreen';
-import { QuizzesScreen } from './components/Quizzes/QuizzesScreen';
-import { CommunityScreen } from './components/Community/CommunityScreen';
-import { BlogListingScreen } from './components/Blog/BlogListingScreen';
-import { BlogDetailScreen } from './components/Blog/BlogDetailScreen';
+const DashboardScreen = React.lazy(() => import('./components/Dashboard/DashboardScreen').then((m) => ({ default: m.DashboardScreen })));
+const AIToolsScreen = React.lazy(() => import('./components/AITools/AIToolsScreen').then((m) => ({ default: m.AIToolsScreen })));
+const BSCSHubScreen = React.lazy(() => import('./components/BSCS/BSCSHubScreen').then((m) => ({ default: m.BSCSHubScreen })));
+const MastersPhdScreen = React.lazy(() => import('./components/MastersPhD/MastersPhdScreen').then((m) => ({ default: m.MastersPhdScreen })));
+const MDCATHubScreen = React.lazy(() => import('./components/MDCAT/MDCATHubScreen').then((m) => ({ default: m.MDCATHubScreen })));
+const YouTubeHubScreen = React.lazy(() => import('./components/YouTube/YouTubeHubScreen').then((m) => ({ default: m.YouTubeHubScreen })));
+const SummariesScreen = React.lazy(() => import('./components/Summaries/SummariesScreen').then((m) => ({ default: m.SummariesScreen })));
+const QuizzesScreen = React.lazy(() => import('./components/Quizzes/QuizzesScreen').then((m) => ({ default: m.QuizzesScreen })));
+const CommunityScreen = React.lazy(() => import('./components/Community/CommunityScreen').then((m) => ({ default: m.CommunityScreen })));
+const BlogListingScreen = React.lazy(() => import('./components/Blog/BlogListingScreen').then((m) => ({ default: m.BlogListingScreen })));
+const BlogDetailScreen = React.lazy(() => import('./components/Blog/BlogDetailScreen').then((m) => ({ default: m.BlogDetailScreen })));
 import { AppFooter } from './components/Footer/AppFooter';
 
 import { LiveLectureSessionModal } from './components/Lecture/LiveLectureSessionModal';
@@ -59,20 +60,20 @@ import { AIFloatingAssistant } from './components/AI/AIFloatingAssistant';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('dashboard');
-  const [user, setUser] = useState<UserProfile>(initialUserProfile);
+  const [user, setUser] = useState<UserProfile>(() => loadSaved('user', initialUserProfile));
   const [lectures, setLectures] = useState<Lecture[]>(initialLectures);
-  const [summaries, setSummaries] = useState<LectureSummary[]>(initialLectureSummaries);
-  const [quizzes, setQuizzes] = useState<Quiz[]>(initialQuizzes);
-  const [posts, setPosts] = useState<CommunityPost[]>(initialCommunityPosts);
-  const [suggestedGroups, setSuggestedGroups] = useState<SuggestedGroup[]>(initialSuggestedGroups);
-  const [notifications, setNotifications] = useState<AppNotification[]>(initialNotifications);
+  const [summaries, setSummaries] = useState<LectureSummary[]>(() => loadSaved('summaries', initialLectureSummaries));
+  const [quizzes, setQuizzes] = useState<Quiz[]>(() => loadSaved('quizzes', initialQuizzes));
+  const [posts, setPosts] = useState<CommunityPost[]>(() => loadSaved('posts', initialCommunityPosts));
+  const [suggestedGroups, setSuggestedGroups] = useState<SuggestedGroup[]>(() => loadSaved('groups', initialSuggestedGroups));
+  const [notifications, setNotifications] = useState<AppNotification[]>(() => loadSaved('notifications', initialNotifications));
   
   // Blog state
-  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(initialBlogPosts);
+  const [blogPosts, setBlogPosts] = useState<BlogPost[]>(() => loadSaved('blogPosts', initialBlogPosts));
   const [selectedBlogPostId, setSelectedBlogPostId] = useState<string | null>(null);
 
   // Theme state - Only Dark & Light
-  const [currentTheme, setCurrentTheme] = useState<AppTheme>('dark');
+  const [currentTheme, setCurrentTheme] = useState<AppTheme>(() => loadSaved('theme', 'dark' as AppTheme));
 
   // PWA install state
   const { isInstallable, isInstalled, install } = usePWAInstall();
@@ -82,6 +83,17 @@ export default function App() {
   const [activeLiveLecture, setActiveLiveLecture] = useState<Lecture | null>(null);
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
   const [previewPdfFileName, setPreviewPdfFileName] = useState<string | null>(null);
+
+
+  // Save on-device so refresh/reopen keeps progress, posts and summaries.
+  useEffect(() => saveSaved('user', user), [user]);
+  useEffect(() => saveSaved('summaries', summaries), [summaries]);
+  useEffect(() => saveSaved('quizzes', quizzes), [quizzes]);
+  useEffect(() => saveSaved('posts', posts), [posts]);
+  useEffect(() => saveSaved('groups', suggestedGroups), [suggestedGroups]);
+  useEffect(() => saveSaved('notifications', notifications), [notifications]);
+  useEffect(() => saveSaved('blogPosts', blogPosts), [blogPosts]);
+  useEffect(() => saveSaved('theme', currentTheme), [currentTheme]);
 
   // Handle URL synchronization for /blog, /blog/[id], #/blog, #/blog/[id]
   useEffect(() => {
@@ -327,6 +339,7 @@ export default function App() {
 
         {/* Dynamic Screen Content */}
         <main className="flex-1 w-full min-w-0 pb-20 md:pb-8">
+          <Suspense fallback={<div className="py-16 text-center text-sm opacity-70">Loading DeepStudy…</div>}>
           {activeTab === 'dashboard' && (
             <DashboardScreen
               user={user}
@@ -417,6 +430,7 @@ export default function App() {
               />
             )
           )}
+          </Suspense>
         </main>
       </div>
 

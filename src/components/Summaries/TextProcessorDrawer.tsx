@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Sparkles, Wand2, FileText, Check, Copy, RefreshCw, Layers, ArrowRight } from 'lucide-react';
 import { LectureSummary } from '../../types';
+import { askAi } from '../../utils/aiClient';
 
 interface TextProcessorDrawerProps {
   isOpen: boolean;
@@ -47,7 +48,16 @@ export const TextProcessorDrawer: React.FC<TextProcessorDrawerProps> = ({
     setAiResult('');
 
     try {
-      // Clean synthesis logic
+      // Real AI first (server-side Gemini); local synthesis is the demo fallback.
+      try {
+        const { text } = await askAi(
+          'summarize',
+          inputText,
+          `Title: ${title}. Subject: ${subject}. Format: ${processingFormat}.`
+        );
+        setAiResult(text);
+        return;
+      } catch { /* fall through to local synthesis */ }
       await new Promise((resolve) => setTimeout(resolve, 600));
 
       const sentences = inputText

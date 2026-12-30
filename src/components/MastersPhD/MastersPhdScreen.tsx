@@ -13,6 +13,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { MastersPhDResource } from '../../types';
+import { downloadNotesFile } from '../../utils/download';
 
 interface MastersPhdScreenProps {
   resources: MastersPhDResource[];
@@ -36,11 +37,29 @@ export const MastersPhdScreen: React.FC<MastersPhdScreenProps> = ({
   };
 
   const handleDownloadPaper = (paper: { fileName: string }) => {
-    setDownloadSuccessMsg(`Downloaded "${paper.fileName}"`);
+    const res = selectedResource;
+    downloadNotesFile(
+      paper.fileName,
+      res.title,
+      [
+        `**Author:** ${res.author} (${res.year})`,
+        `**Citation:** ${res.citation}`,
+        '',
+        '## Abstract',
+        res.abstract,
+        '',
+        '## Key Contributions',
+        ...res.keyContributions.map((c) => `- ${c}`),
+        '',
+        '## Methodology',
+        res.methodologyOverview,
+        ...(res.mathematicalFormulations?.length
+          ? ['', '## Key Formulations', ...res.mathematicalFormulations.map((f) => `- ${f}`)]
+          : [])
+      ].join('\n')
+    );
+    setDownloadSuccessMsg(`Research notes downloaded: ${res.title} (Markdown file).`);
     setTimeout(() => setDownloadSuccessMsg(null), 3000);
-    if (onOpenPdfModal) {
-      onOpenPdfModal(paper.fileName);
-    }
   };
 
   return (
@@ -69,7 +88,7 @@ export const MastersPhdScreen: React.FC<MastersPhdScreenProps> = ({
             className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#9D5CFF] to-[#38BDF8] text-white font-geist text-xs font-bold transition-all shadow-[0_0_20px_rgba(56,189,248,0.3)] active:scale-95 flex items-center gap-2"
           >
             <Download className="w-4 h-4" />
-            <span>Download Selected Monograph</span>
+            <span>Download Research Notes</span>
           </button>
         </div>
 
@@ -140,7 +159,7 @@ export const MastersPhdScreen: React.FC<MastersPhdScreenProps> = ({
                 className="px-3.5 py-1.5 rounded-xl bg-[#1E1E22] hover:bg-[#282a2b] border border-[#38BDF8]/40 text-xs font-semibold text-[#38BDF8] flex items-center gap-1.5 transition-all self-start"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>Download PDF ({selectedResource.downloadablePaper.fileSize})</span>
+                <span>Download Notes</span>
               </button>
             </div>
 

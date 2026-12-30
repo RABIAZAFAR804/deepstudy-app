@@ -19,6 +19,7 @@ import {
   HelpCircle
 } from 'lucide-react';
 import { UserProfile } from '../../types';
+import { askAi, checkAiHealth } from '../../utils/aiClient';
 
 interface AIFloatingAssistantProps {
   user: UserProfile;
@@ -45,6 +46,13 @@ export const AIFloatingAssistant: React.FC<AIFloatingAssistantProps> = ({
   const [activeSubjectMode, setActiveSubjectMode] = useState<'General' | 'BSCS' | 'MDCAT' | 'PhD Research'>('General');
   const [inputMessage, setInputMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [aiLive, setAiLive] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    if (isOpen && aiLive === null) {
+      checkAiHealth().then(setAiLive);
+    }
+  }, [isOpen, aiLive]);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'm-1',
@@ -74,7 +82,7 @@ export const AIFloatingAssistant: React.FC<AIFloatingAssistantProps> = ({
     { label: 'Top YouTube Channels', category: 'General', text: 'Which YouTube channels are best for BSCS Algorithms and MDCAT Chemistry?' }
   ];
 
-  const handleSendMessage = (textToSend?: string) => {
+  const handleSendMessage = async (textToSend?: string) => {
     const text = textToSend || inputMessage;
     if (!text.trim()) return;
 
@@ -89,7 +97,33 @@ export const AIFloatingAssistant: React.FC<AIFloatingAssistantProps> = ({
     if (!textToSend) setInputMessage('');
     setIsTyping(true);
 
-    // Simulate intelligent academic response
+    // Real AI first: /api/ai keeps the Gemini key on the server.
+    try {
+      const { text: aiReply } = await askAi(
+        'chat',
+        text,
+        `Subject mode: ${activeSubjectMode}. Current screen: ${activeContext}. Student name: ${user.name}.`
+      );
+      setAiLive(true);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `ai-${Date.now()}`,
+          sender: 'ai',
+          text: aiReply,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          categoryBadge: activeSubjectMode
+        }
+      ]);
+      setIsTyping(false);
+      return;
+    } catch {
+      // No server key yet (or AI unreachable): fall through to the built-in
+      // demo answers below, labelled as demo so nobody is misled.
+      setAiLive(false);
+    }
+
+    // Built-in demo response (offline / no GEMINI_API_KEY configured)
     setTimeout(() => {
       let aiReply = '';
       let codeSnippet: string | undefined = undefined;
@@ -148,10 +182,10 @@ Feel free to ask for specific code implementations in C++/Python, MDCAT past pap
       const aiMsg: ChatMessage = {
         id: `ai-${Date.now()}`,
         sender: 'ai',
-        text: aiReply,
+        text: aiReply + '\n\n_Demo answer — live AI turns on once GEMINI_API_KEY is set on the server._',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         codeSnippet: codeSnippet,
-        categoryBadge: activeSubjectMode
+        categoryBadge: 'Demo mode'
       };
 
       setMessages((prev) => [...prev, aiMsg]);
@@ -214,8 +248,8 @@ Feel free to ask for specific code implementations in C++/Python, MDCAT past pap
                   <h3 className="font-geist text-sm font-bold text-white">
                     DeepStudy AI Copilot
                   </h3>
-                  <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    Live
+                  <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border ${aiLive ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'}`}>
+                    {aiLive ? 'Live AI' : 'Demo mode'}
                   </span>
                 </div>
                 <p className="text-[10px] text-[#968da0]">Full-Height Academic Workspace • Context: {activeContext}</p>

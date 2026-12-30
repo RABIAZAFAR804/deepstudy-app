@@ -16,6 +16,7 @@ import {
   GraduationCap
 } from 'lucide-react';
 import { BSCSSubject } from '../../types';
+import { downloadNotesFile } from '../../utils/download';
 
 interface BSCSHubScreenProps {
   subjects: BSCSSubject[];
@@ -52,11 +53,35 @@ export const BSCSHubScreen: React.FC<BSCSHubScreenProps> = ({
   };
 
   const handleDownloadNotes = (doc: { fileName: string }) => {
-    setDownloadSuccessMsg(`Downloaded "${doc.fileName}" successfully!`);
+    const subj = selectedSubject;
+    downloadNotesFile(
+      doc.fileName,
+      `${subj.code} — ${subj.title}`,
+      [
+        subj.overview,
+        '',
+        '## Key Topics',
+        ...subj.keyTopics.map((t) => `- ${t}`),
+        '',
+        '## Cheat Sheet',
+        subj.cheatSheetSummary,
+        '',
+        '## Core Concepts',
+        ...subj.topAlgorithmsOrConcepts.map((c) => `- **${c.name}** (${c.complexityOrFormula}): ${c.summary}`),
+        '',
+        '## Lecture Modules',
+        ...subj.lectureModules.flatMap((m) => [
+          `### Module ${m.moduleNumber}: ${m.title}`,
+          m.description,
+          ...m.keyPoints.map((k) => `- ${k}`),
+          ''
+        ]),
+        '## Recommended Books',
+        ...subj.recommendedBooks.map((b) => `- ${b}`)
+      ].join('\n')
+    );
+    setDownloadSuccessMsg(`Notes downloaded for ${subj.title} (Markdown file).`);
     setTimeout(() => setDownloadSuccessMsg(null), 3000);
-    if (onOpenPdfModal) {
-      onOpenPdfModal(doc.fileName);
-    }
   };
 
   return (
@@ -76,7 +101,7 @@ export const BSCSHubScreen: React.FC<BSCSHubScreenProps> = ({
               BSCS Core Curriculum &amp; Notes
             </h1>
             <p className="text-xs sm:text-sm text-[#cdc2d7] mt-2 max-w-2xl leading-relaxed">
-              Complete semester-by-semester modules covering Data Structures, Operating Systems, DBMS, Networks, AI/ML, Compiler, Automata, and Cryptography with code snippets and downloadable PDF guides.
+              Complete semester-by-semester modules covering Data Structures, Operating Systems, DBMS, Networks, AI/ML, Compiler, Automata, and Cryptography with code snippets and downloadable study notes.
             </p>
           </div>
 
@@ -86,7 +111,7 @@ export const BSCSHubScreen: React.FC<BSCSHubScreenProps> = ({
               className="px-4 py-2.5 rounded-xl bg-[#9D5CFF] hover:bg-[#8b5cf6] text-white font-geist text-xs font-bold transition-all shadow-[0_0_20px_rgba(157,92,255,0.4)] active:scale-95 flex items-center gap-2"
             >
               <Download className="w-4 h-4" />
-              <span>Download Full BSCS Pack</span>
+              <span>Download Subject Notes</span>
             </button>
           </div>
         </div>
@@ -193,7 +218,7 @@ export const BSCSHubScreen: React.FC<BSCSHubScreenProps> = ({
                 className="px-4 py-2 rounded-xl bg-[#1E1E22] hover:bg-[#282a2b] border border-[#9D5CFF]/40 text-xs font-semibold text-[#d6baff] flex items-center gap-2 transition-all active:scale-95 self-start"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>PDF Summary ({selectedSubject.downloadableDoc.fileSize})</span>
+                <span>Download Notes</span>
               </button>
             </div>
 

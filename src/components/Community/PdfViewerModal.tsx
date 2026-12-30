@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, FileText, Download, Check, Sparkles, Layers, BookOpen } from 'lucide-react';
+import { downloadNotesFile } from '../../utils/download';
 
 interface PdfViewerModalProps {
   isOpen: boolean;
@@ -17,6 +18,26 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
   if (!isOpen) return null;
 
   const handleDownload = () => {
+    downloadNotesFile(
+      fileName,
+      fileName.replace(/\.pdf$/i, ''),
+      [
+        '## Time & Space Complexity Reference',
+        '',
+        '| Structure | Access | Search | Insertion | Deletion |',
+        '| --- | --- | --- | --- | --- |',
+        '| Hash Map | O(1) | O(1) | O(1) | O(1) |',
+        '| Red-Black Tree | O(log n) | O(log n) | O(log n) | O(log n) |',
+        '| Binary Heap | O(1) min | O(n) | O(log n) | O(log n) |',
+        '| Trie (Prefix Tree) | O(L) | O(L) | O(L) | O(L) |',
+        '',
+        '## Core Graph Algorithms',
+        '- **Dijkstra:** single-source shortest path, non-negative weights, O((V+E) log V).',
+        '- **Bellman-Ford:** handles negative weights, detects negative cycles, O(VE).',
+        '- **Floyd-Warshall:** all-pairs shortest path, O(V^3).',
+        '- **Kruskal MST:** greedy edge selection with Disjoint Set Union, O(E log E).'
+      ].join('\n')
+    );
     setDownloaded(true);
     setTimeout(() => setDownloaded(false), 2500);
   };
@@ -34,7 +55,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
               <h3 className="font-geist text-base font-bold text-[#e1e3e4] line-clamp-1">
                 {fileName}
               </h3>
-              <p className="text-xs text-[#968da0]">2.4 MB • 15 Pages • Comprehensive Notes</p>
+              <p className="text-xs text-[#968da0]">Study notes preview • downloads as a Markdown file</p>
             </div>
           </div>
 
@@ -44,7 +65,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#9D5CFF] text-[#0F0F12] font-semibold text-xs hover:bg-[#aa73ff] transition-all"
             >
               {downloaded ? <Check className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
-              <span>{downloaded ? 'Downloaded' : 'Download PDF'}</span>
+              <span>{downloaded ? 'Downloaded' : 'Download Notes'}</span>
             </button>
             <button
               onClick={onClose}

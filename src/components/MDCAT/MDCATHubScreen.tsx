@@ -18,6 +18,7 @@ import {
   FileText
 } from 'lucide-react';
 import { MDCATSubject, MDCATPastPaper } from '../../types';
+import { downloadNotesFile } from '../../utils/download';
 
 interface MDCATHubScreenProps {
   subjects: MDCATSubject[];
@@ -56,11 +57,28 @@ export const MDCATHubScreen: React.FC<MDCATHubScreenProps> = ({
   };
 
   const handleDownloadPaper = (paper: MDCATPastPaper) => {
-    setDownloadSuccess(`Downloaded "${paper.downloadablePdf.fileName}"`);
+    downloadNotesFile(
+      paper.downloadablePdf.fileName,
+      `MDCAT ${paper.year} (${paper.conductingBody}) — Sample Questions & Rationales`,
+      [
+        `Total questions in the full paper: ${paper.totalQuestions} • Duration: ${paper.durationMinutes} minutes • Difficulty: ${paper.difficulty}`,
+        '',
+        '## Subject Breakdown',
+        ...paper.subjectsBreakdown.map((b) => `- ${b.subject}: ${b.count} questions`),
+        '',
+        '## Sample Questions',
+        ...paper.sampleQuestions.flatMap((q, i) => [
+          `### Q${i + 1} (${q.subject})`,
+          q.question,
+          ...q.options.map((o, idx) => `${String.fromCharCode(65 + idx)}. ${o}${idx === q.correctIndex ? '  <- correct' : ''}`),
+          '',
+          `**Rationale:** ${q.rationale}`,
+          ''
+        ])
+      ].join('\n')
+    );
+    setDownloadSuccess(`Sample paper notes downloaded for MDCAT ${paper.year} (Markdown file).`);
     setTimeout(() => setDownloadSuccess(null), 3000);
-    if (onOpenPdfModal) {
-      onOpenPdfModal(paper.downloadablePdf.fileName);
-    }
   };
 
   // Score Calculation
@@ -89,7 +107,7 @@ export const MDCATHubScreen: React.FC<MDCATHubScreenProps> = ({
               MDCAT Past Papers, Quizzes &amp; High-Yield Cheats
             </h1>
             <p className="text-xs sm:text-sm text-[#cdc2d7] mt-2 max-w-2xl leading-relaxed">
-              Official past papers from 2020 through 2025, interactive timed MCQ simulations with negative marking calculation, step-by-step biological rationale, and formula reference sheets.
+              Past-paper style sample questions with rationales, interactive timed MCQ practice, and formula reference sheets.
             </p>
           </div>
 
@@ -99,7 +117,7 @@ export const MDCATHubScreen: React.FC<MDCATHubScreenProps> = ({
               className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-geist text-xs font-bold transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] active:scale-95 flex items-center gap-2"
             >
               <Download className="w-4 h-4" />
-              <span>Download 5-Yr Solved Booklet</span>
+              <span>Download Sample Paper</span>
             </button>
           </div>
         </div>

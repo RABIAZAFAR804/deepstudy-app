@@ -22,6 +22,7 @@ import {
   Activity
 } from 'lucide-react';
 import { NavTab } from '../../types';
+import { askAi } from '../../utils/aiClient';
 
 interface AIToolsScreenProps {
   onNavigateTab?: (tab: NavTab) => void;
@@ -139,11 +140,19 @@ int partition(vector<int>& arr, int low, int high) {
   };
 
   // Handlers for Solver
-  const handleSolveProblem = (queryOverride?: string) => {
+  const handleSolveProblem = async (queryOverride?: string) => {
     const q = queryOverride || solverQuery;
     if (!q.trim()) return;
 
     setIsSolving(true);
+    try {
+      const { data } = await askAi<any>('solver', q, `Track: ${solverSubject.toUpperCase()}.`);
+      if (data?.steps?.length) {
+        setSolverResult(data);
+        setIsSolving(false);
+        return;
+      }
+    } catch { /* demo fallback below */ }
     setTimeout(() => {
       if (solverSubject === 'bscs' || q.toLowerCase().includes('tree') || q.toLowerCase().includes('avl') || q.toLowerCase().includes('dsa')) {
         setSolverResult({
@@ -229,8 +238,22 @@ int partition(vector<int>& arr, int low, int high) {
   };
 
   // Handlers for Flashcards
-  const handleGenerateFlashcards = () => {
+  const handleGenerateFlashcards = async () => {
     setIsGeneratingCards(true);
+    try {
+      const { data } = await askAi<any[]>('flashcards', `Create flashcards about: ${flashcardTopic}`);
+      if (Array.isArray(data) && data.length) {
+        setGeneratedCards(data.map((card, idx) => ({
+          id: `fc-${Date.now()}-${idx}`,
+          front: card.front,
+          back: card.back,
+          subject: card.subject || flashcardTopic,
+          flipped: false
+        })));
+        setIsGeneratingCards(false);
+        return;
+      }
+    } catch { /* demo fallback below */ }
     setTimeout(() => {
       setGeneratedCards([
         {
@@ -260,8 +283,16 @@ int partition(vector<int>& arr, int low, int high) {
   };
 
   // Handlers for Code Explainer
-  const handleAnalyzeCode = () => {
+  const handleAnalyzeCode = async () => {
     setIsAnalyzingCode(true);
+    try {
+      const { data } = await askAi<any>('code', codeSnippet, `Language: ${codeLanguage}.`);
+      if (data?.explanation?.length) {
+        setCodeAnalysis(data);
+        setIsAnalyzingCode(false);
+        return;
+      }
+    } catch { /* demo fallback below */ }
     setTimeout(() => {
       setCodeAnalysis({
         explanation: [
@@ -282,8 +313,19 @@ int partition(vector<int>& arr, int low, int high) {
   };
 
   // Handlers for MDCAT MCQ Generator
-  const handleGenerateMcq = () => {
+  const handleGenerateMcq = async () => {
     setIsGeneratingMcq(true);
+    try {
+      const { data } = await askAi<any>(
+        'mcq',
+        `Subject: ${mdcatSubj}. Topic: ${mdcatTopic}. Write one fresh MDCAT MCQ.`
+      );
+      if (data?.question && Array.isArray(data.options) && data.options.length === 4) {
+        setGeneratedMcq({ ...data, selectedOption: null });
+        setIsGeneratingMcq(false);
+        return;
+      }
+    } catch { /* demo fallback below */ }
     setTimeout(() => {
       if (mdcatSubj === 'Biology') {
         setGeneratedMcq({
@@ -333,8 +375,16 @@ int partition(vector<int>& arr, int low, int high) {
   };
 
   // Handlers for Paper Synthesizer
-  const handleSynthesizePaper = () => {
+  const handleSynthesizePaper = async () => {
     setIsSynthesizingPaper(true);
+    try {
+      const { data } = await askAi<any>('paper', `Summarise this paper or topic: ${paperTitle}`);
+      if (data?.researchQuestion) {
+        setSynthesizedPaper(data);
+        setIsSynthesizingPaper(false);
+        return;
+      }
+    } catch { /* demo fallback below */ }
     setTimeout(() => {
       setSynthesizedPaper({
         researchQuestion: 'How can sequence-to-sequence transduction be performed entirely without recurrent (RNN) or convolutional (CNN) architectures?',
@@ -377,8 +427,8 @@ int partition(vector<int>& arr, int low, int high) {
               <span className="text-[10px] text-[#968da0] uppercase font-bold tracking-wider">AI Engines</span>
             </div>
             <div className="px-3.5 py-2 rounded-2xl bg-[#9D5CFF]/15 border border-[#9D5CFF]/30 text-center">
-              <span className="block text-lg font-black text-[#d6baff]">100%</span>
-              <span className="text-[10px] text-[#ecdcff] uppercase font-bold tracking-wider">Accurate Math</span>
+              <span className="block text-lg font-black text-[#d6baff]">Gemini</span>
+              <span className="text-[10px] text-[#ecdcff] uppercase font-bold tracking-wider">Live AI Ready</span>
             </div>
           </div>
         </div>
