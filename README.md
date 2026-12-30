@@ -22,7 +22,7 @@ community feed, and a Gemini-powered AI copilot with five study tools.
 - **Community** — posts, comments, likes, study groups and events
 - **Blog** — articles with categories, likes, bookmarks and comments
 - **Focus timer** (Pomodoro) that logs minutes into your progress
-- **AI Copilot + 5 AI tools** — problem solver, flashcard generator, code
+- **AI Agent + 5 AI tools** — the agent answers from DeepStudy's own notes/MCQs on-device, and with live Gemini when configured — problem solver, flashcard generator, code
   explainer / Big-O analyser, MDCAT MCQ generator and paper summarizer
 - **PWA** — installable on phone/desktop, works offline for cached screens
 - **On-device saving** — progress, posts, summaries, quiz scores, blog likes
@@ -82,6 +82,10 @@ src/utils/      aiClient, storage (localStorage), download, theme
 tests/          Node tests for the API handlers
 docs/SELLING.md Marketplace listing draft and handover checklist
 ```
+
+## Logo
+
+`public/icon.svg` is the app icon (favicon + PWA), `public/logo.svg` the full wordmark lockup. Export `icon.svg` at 512×512 PNG for marketplace listings that need a raster logo.
 
 ## Rebranding
 

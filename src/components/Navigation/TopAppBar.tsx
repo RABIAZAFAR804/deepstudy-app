@@ -59,6 +59,7 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
           <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border-2 border-[#111415] rounded-full" />
         </div>
 
+        <img src="/icon.svg" alt="DeepStudy logo" className="w-10 h-10 rounded-xl shrink-0" />
         <div className="flex flex-col">
           <div className="flex items-center gap-2">
             <span className="font-geist text-xl sm:text-2xl font-black tracking-tight text-white drop-shadow-[0_0_12px_rgba(157,92,255,0.4)]">

@@ -17,9 +17,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           {/* Brand & Author */}
           <div className="md:col-span-2 flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#9D5CFF] to-[#38BDF8] flex items-center justify-center text-white shadow-[0_0_15px_rgba(157,92,255,0.4)]">
-                <GraduationCap className="w-5 h-5 text-white" />
-              </div>
+              <img src="/icon.svg" alt="DeepStudy logo" className="w-9 h-9 rounded-xl shrink-0" />
               <span className="font-geist text-xl font-black text-white tracking-tight">
                 DeepStudy <span className="text-[#d6baff] text-sm font-semibold">Academic Portal</span>
               </span>

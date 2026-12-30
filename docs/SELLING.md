@@ -38,7 +38,7 @@ owner to brand and launch.
   summarizer for students' own notes
 - Timed quizzes with best-score tracking, Pomodoro focus timer
 - Community feed (posts, comments, groups) and a study blog
-- AI Copilot chat + 5 AI tools: problem solver, flashcard generator, code
+- AI Agent chat (answers from the app's own notes/MCQs, live Gemini when configured) + 5 AI tools: problem solver, flashcard generator, code
   explainer, MDCAT MCQ generator, paper summarizer
 - Installable PWA, dark/light theme, progress saved on-device
 
@@ -82,7 +82,7 @@ sellable student product, or rebrand it for any exam market.
 - [ ] Set the asking price in USD (fixed, minimum, or negotiable)
 - [ ] Upload screenshots: Dashboard, AI Tools, BSCS Hub, MDCAT Hub, Blog
       (listings with screenshots are approved faster) + a square logo
-      (`public/icon.svg`, export at 512×512 PNG)
+      (export `public/icon.svg` at 512×512 PNG, or use the PNG Muse sent in chat)
 - [ ] Create the SideProjectors account and submit under **Sell**
 - [ ] Reply to buyer messages; agree payment + transfer steps in writing
       (SideProjectors does not hold funds — payment is between buyer/seller)

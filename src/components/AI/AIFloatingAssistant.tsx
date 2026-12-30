@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { UserProfile } from '../../types';
 import { askAi, checkAiHealth } from '../../utils/aiClient';
+import { answerFromLibrary } from '../../utils/localAgent';
 
 interface AIFloatingAssistantProps {
   user: UserProfile;
@@ -57,7 +58,7 @@ export const AIFloatingAssistant: React.FC<AIFloatingAssistantProps> = ({
     {
       id: 'm-1',
       sender: 'ai',
-      text: `Hello ${user.name}! I am your DeepStudy AI Academic Copilot. How can I assist you today with BSCS subjects, MDCAT past papers, or MS/PhD thesis research?`,
+      text: `Hello ${user.name}! I am your DeepStudy AI Agent. Ask me any question — BSCS subjects, MDCAT MCQs, lecture summaries or MS/PhD research — and I will answer from DeepStudy's notes, or with live AI when it is configured.`,
       timestamp: 'Just now',
       categoryBadge: 'Academic Copilot'
     }
@@ -121,6 +122,23 @@ export const AIFloatingAssistant: React.FC<AIFloatingAssistantProps> = ({
       // No server key yet (or AI unreachable): fall through to the built-in
       // demo answers below, labelled as demo so nobody is misled.
       setAiLive(false);
+    }
+
+    // On-device agent: answer from DeepStudy's own notes, MCQs and articles.
+    const libraryAnswer = answerFromLibrary(text);
+    if (libraryAnswer.grounded) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `ai-${Date.now()}`,
+          sender: 'ai',
+          text: libraryAnswer.text,
+          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          categoryBadge: libraryAnswer.source
+        }
+      ]);
+      setIsTyping(false);
+      return;
     }
 
     // Built-in demo response (offline / no GEMINI_API_KEY configured)
@@ -221,7 +239,7 @@ Feel free to ask for specific code implementations in C++/Python, MDCAT past pap
             </div>
             <div className="text-left">
               <span className="text-[10px] text-white/80 block uppercase tracking-wider font-semibold">AI Copilot</span>
-              <span className="text-xs font-extrabold">Ask Rabia's Academic AI</span>
+              <span className="text-xs font-extrabold">Ask DeepStudy AI Agent</span>
             </div>
             <span className="w-2 h-2 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20" />
           </button>
@@ -246,7 +264,7 @@ Feel free to ask for specific code implementations in C++/Python, MDCAT past pap
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="font-geist text-sm font-bold text-white">
-                    DeepStudy AI Copilot
+                    DeepStudy AI Agent
                   </h3>
                   <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded border ${aiLive ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'}`}>
                     {aiLive ? 'Live AI' : 'Demo mode'}
