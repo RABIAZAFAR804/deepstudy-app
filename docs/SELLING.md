@@ -1,8 +1,7 @@
 # Selling DeepStudy on SideProjectors — listing draft
 
-Copy-paste ready. Fill in the price and decide **exclusive sale vs licence**
-before submitting (SideProjectors reads a listing as an exclusive transfer
-unless it clearly says non-exclusive licence).
+Copy-paste ready. Price decided by the owner: **$299 USD, exclusive sale,
+negotiable** (priced for a quick sale).
 
 ## Listing fields
 
@@ -14,9 +13,9 @@ unless it clearly says non-exclusive licence).
 - **Built with:** React, TypeScript, Vite, Tailwind CSS, Vercel, Google Gemini
 - **Visitors / revenue:** Pre-revenue. No paying users yet — priced as a
   ready-made product a buyer can launch, brand and grow.
-- **Asking price (USD):** _decide before submitting — a sensible starting
-  point for a pre-revenue, feature-complete app like this is a few hundred
-  dollars, negotiable. Do not claim users or revenue you cannot prove._
+- **Asking price (USD):** $299, negotiable
+- **Sale type:** Exclusive sale — full project and source code transfer to
+  one buyer
 
 ## Description (paste into the listing)
 
@@ -38,7 +37,7 @@ owner to brand and launch.
   summarizer for students' own notes
 - Timed quizzes with best-score tracking, Pomodoro focus timer
 - Community feed (posts, comments, groups) and a study blog
-- AI Agent chat (answers from the app's own notes/MCQs, live Gemini when configured) + 5 AI tools: problem solver, flashcard generator, code
+- AI Agent chat (live Gemini answers, with on-device answers from the app's own notes/MCQs as fallback) + 5 AI tools: problem solver, flashcard generator, code
   explainer, MDCAT MCQ generator, paper summarizer
 - Installable PWA, dark/light theme, progress saved on-device
 
@@ -46,8 +45,9 @@ owner to brand and launch.
 
 AI runs through a serverless function calling Google Gemini, so the API key
 stays on the server. The buyer adds their own free Gemini key in Vercel
-(2-minute setup, documented in the README) and the copilot switches from
-clearly-labelled demo answers to live AI. `/api/health` confirms the setup.
+(2-minute setup, documented in the README) to run live AI on their own
+account. The live demo already runs with Live AI enabled; `/api/health`
+confirms the setup.
 
 ### What the buyer gets
 
@@ -74,12 +74,10 @@ sellable student product, or rebrand it for any exam market.
 
 ## Before you submit — checklist
 
-- [ ] Push the latest code to GitHub `main` and confirm Vercel redeployed
-- [ ] Add `GEMINI_API_KEY` in Vercel Production and redeploy, so the demo
-      shows **Live AI** (check `/api/health`)
-- [ ] Decide: exclusive sale (you stop using/selling it) or non-exclusive
-      licence (you may sell copies) — say which in the listing
-- [ ] Set the asking price in USD (fixed, minimum, or negotiable)
+- [x] Push the latest code to GitHub `main` and confirm Vercel redeployed
+- [x] Add `GEMINI_API_KEY` in Vercel Production — demo shows **Live AI** (verified via `/api/health` and a real AI answer)
+- [x] Exclusive sale decided — stated in the listing fields above
+- [x] Asking price set: $299 USD, negotiable
 - [ ] Upload screenshots: Dashboard, AI Tools, BSCS Hub, MDCAT Hub with original chapter-wise notes (30 chapters across Biology, Chemistry, Physics, English & Logic), Blog
       (listings with screenshots are approved faster) + a square logo
       (export `public/icon.svg` at 512×512 PNG, or use the PNG Muse sent in chat)
