@@ -6,6 +6,7 @@ import {
   youtubeEducationalChannelsList,
 } from '../data/academicData';
 import { initialBlogPosts } from '../data/blogData';
+import { getMDCATNotes } from '../data/mdcatNotes';
 import { initialQuizzes, initialSummaries } from '../data/mockData';
 
 /**
@@ -99,6 +100,25 @@ function buildKnowledge(): KnowledgeEntry[] {
         ),
       ].join('\n'),
     });
+  }
+
+  for (const subject of mdcatSubjectsList) {
+    for (const chapter of getMDCATNotes(subject.id)) {
+      entries.push({
+        title: `MDCAT ${subject.name} — ${chapter.title}`,
+        source: 'MDCAT original notes',
+        tab: 'mdcat',
+        keywords: `mdcat ${subject.name} ${chapter.title} ${chapter.keyPoints.join(' ')}`,
+        answer: [
+          `### ${chapter.title} (MDCAT ${subject.name})`,
+          chapter.overview,
+          '',
+          ...chapter.keyPoints.map((point) => `- ${point}`),
+          '',
+          `**Exam trap:** ${chapter.examTrap}`,
+        ].join('\n'),
+      });
+    }
   }
 
   for (const paper of mdcatPastPapersList) {

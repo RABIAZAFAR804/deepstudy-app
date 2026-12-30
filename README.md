@@ -12,7 +12,7 @@ community feed, and a Gemini-powered AI copilot with five study tools.
 - **Dashboard** with study goal, streak, focus hours and upcoming lectures
 - **BSCS Hub** — core subjects with key topics, cheat sheets, code snippets,
   lecture modules and downloadable notes (Markdown)
-- **MDCAT Hub** — subject weightage, formula sheets, past-paper style sample
+- **MDCAT Hub with original chapter-wise notes (30 chapters across Biology, Chemistry, Physics, English & Logic)** — subject weightage, formula sheets, past-paper style sample
   questions with rationales, timed practice with scoring
 - **MS & PhD Hub** — research resources, methodology guides, LaTeX snippets
 - **YouTube Hub** — curated educational channels and playlists

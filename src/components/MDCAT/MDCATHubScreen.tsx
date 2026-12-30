@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { MDCATSubject, MDCATPastPaper } from '../../types';
 import { downloadNotesFile } from '../../utils/download';
+import { getMDCATNotes } from '../../data/mdcatNotes';
 
 interface MDCATHubScreenProps {
   subjects: MDCATSubject[];
@@ -31,10 +32,12 @@ export const MDCATHubScreen: React.FC<MDCATHubScreenProps> = ({
   pastPapers,
   onOpenPdfModal
 }) => {
-  const [activeTab, setActiveTab] = useState<'past_papers' | 'practice_test' | 'formula_sheet'>('past_papers');
+  const [activeTab, setActiveTab] = useState<'notes' | 'past_papers' | 'practice_test' | 'formula_sheet'>('notes');
   const [selectedSubject, setSelectedSubject] = useState<MDCATSubject>(subjects[0]);
   const [selectedPaper, setSelectedPaper] = useState<MDCATPastPaper>(pastPapers[0]);
   const [downloadSuccess, setDownloadSuccess] = useState<string | null>(null);
+  const [openChapter, setOpenChapter] = useState<number>(0);
+  const [noteSearch, setNoteSearch] = useState('');
 
   // Practice Test State
   const [userAnswers, setUserAnswers] = useState<Record<string, number>>({});
@@ -81,6 +84,25 @@ export const MDCATHubScreen: React.FC<MDCATHubScreenProps> = ({
     setTimeout(() => setDownloadSuccess(null), 3000);
   };
 
+  const handleDownloadNotes = (subject: MDCATSubject) => {
+    const chapters = getMDCATNotes(subject.id);
+    downloadNotesFile(
+      `MDCAT_${subject.name.replace(/[^A-Za-z]+/g, '_')}_Original_Notes.md`,
+      `MDCAT ${subject.name} — Original Revision Notes`,
+      chapters.flatMap((ch) => [
+        `## ${ch.title}`,
+        ch.overview,
+        '',
+        ...ch.keyPoints.map((point) => `- ${point}`),
+        '',
+        `**Exam trap:** ${ch.examTrap}`,
+        ''
+      ]).join('\n')
+    );
+    setDownloadSuccess(`${subject.name} original notes downloaded (Markdown file).`);
+    setTimeout(() => setDownloadSuccess(null), 3000);
+  };
+
   // Score Calculation
   const totalAttempted = Object.keys(userAnswers).length;
   let correctCount = 0;
@@ -104,10 +126,10 @@ export const MDCATHubScreen: React.FC<MDCATHubScreenProps> = ({
               <span className="text-[10px] text-[#e1e3e4]">PMDC / UHS Syllabus</span>
             </div>
             <h1 className="font-geist text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-              MDCAT Past Papers, Quizzes &amp; High-Yield Cheats
+              MDCAT Original Notes, Past Papers &amp; Quizzes
             </h1>
             <p className="text-xs sm:text-sm text-[#cdc2d7] mt-2 max-w-2xl leading-relaxed">
-              Past-paper style sample questions with rationales, interactive timed MCQ practice, and formula reference sheets.
+              Original chapter-wise revision notes for Biology, Chemistry, Physics and English & Logic, plus past-paper style sample questions, MCQ practice and formula sheets.
             </p>
           </div>
 
@@ -132,6 +154,16 @@ export const MDCATHubScreen: React.FC<MDCATHubScreenProps> = ({
 
       {/* Sub-Navigation Tabs */}
       <div className="flex items-center gap-2 p-1.5 bg-[#191c1d] rounded-2xl border border-white/10 w-fit">
+        <button
+          onClick={() => setActiveTab('notes')}
+          className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            activeTab === 'notes'
+              ? 'bg-emerald-500 text-black shadow-[0_0_15px_rgba(16,185,129,0.3)]'
+              : 'text-[#968da0] hover:text-white'
+          }`}
+        >
+          Original Notes
+        </button>
         <button
           onClick={() => setActiveTab('past_papers')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
@@ -165,6 +197,94 @@ export const MDCATHubScreen: React.FC<MDCATHubScreenProps> = ({
         </button>
       </div>
 
+      {/* TAB 0: ORIGINAL CHAPTER NOTES */}
+      {activeTab === 'notes' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-4 flex flex-col gap-2.5">
+            {subjects.map((subj) => {
+              const isSelected = subj.id === selectedSubject.id;
+              return (
+                <button
+                  key={subj.id}
+                  onClick={() => { setSelectedSubject(subj); setOpenChapter(0); }}
+                  className={`p-4 rounded-2xl border text-left transition-all flex items-center justify-between ${
+                    isSelected
+                      ? 'bg-[#1E1E22] border-emerald-500/60 shadow-[0_0_20px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500/40'
+                      : 'bg-[#15181a]/80 hover:bg-[#1c1f21] border-white/5'
+                  }`}
+                >
+                  <div>
+                    <h4 className="font-geist text-sm font-bold text-white">{subj.name}</h4>
+                    <p className="text-[11px] text-[#968da0]">{subj.weightage} • {getMDCATNotes(subj.id).length} chapters</p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#968da0]" />
+                </button>
+              );
+            })}
+            <button
+              onClick={() => handleDownloadNotes(selectedSubject)}
+              className="mt-2 px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-black text-xs font-bold flex items-center justify-center gap-2 transition-all active:scale-95"
+            >
+              <Download className="w-4 h-4" />
+              Download {selectedSubject.name} Notes
+            </button>
+            <p className="text-[11px] text-[#968da0] leading-relaxed px-1">
+              Original DeepStudy revision notes aligned with the PMDC MDCAT syllabus areas — written for quick high-yield revision, not copied from any textbook or past paper.
+            </p>
+          </div>
+
+          <div className="lg:col-span-8 flex flex-col gap-3">
+            <input
+              value={noteSearch}
+              onChange={(e) => setNoteSearch(e.target.value)}
+              placeholder={`Search ${selectedSubject.name} notes...`}
+              className="w-full px-4 py-3 rounded-2xl bg-[#15181a] border border-white/10 text-sm text-white placeholder:text-[#968da0] outline-none focus:border-emerald-500/60"
+            />
+            {getMDCATNotes(selectedSubject.id)
+              .map((chapter, idx) => ({ chapter, idx }))
+              .filter(({ chapter }) => {
+                const q = noteSearch.trim().toLowerCase();
+                if (!q) return true;
+                return [chapter.title, chapter.overview, chapter.examTrap, ...chapter.keyPoints]
+                  .join(' ').toLowerCase().includes(q);
+              })
+              .map(({ chapter, idx }) => {
+                const isOpen = openChapter === idx || noteSearch.trim().length > 0;
+                return (
+                  <div key={chapter.title} className="glass-panel rounded-3xl border border-white/10 overflow-hidden">
+                    <button
+                      onClick={() => setOpenChapter(isOpen && !noteSearch ? -1 : idx)}
+                      className="w-full p-5 flex items-center justify-between text-left"
+                    >
+                      <div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Chapter {idx + 1}</span>
+                        <h3 className="font-geist text-base font-bold text-white">{chapter.title}</h3>
+                      </div>
+                      <ChevronRight className={`w-5 h-5 text-[#968da0] transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-5 flex flex-col gap-3">
+                        <p className="text-sm text-[#cdc2d7] leading-relaxed">{chapter.overview}</p>
+                        <ul className="flex flex-col gap-2">
+                          {chapter.keyPoints.map((point, i) => (
+                            <li key={i} className="flex items-start gap-2.5 p-3 rounded-xl bg-[#111415]/60 border border-white/5 text-sm text-[#e1e3e4] leading-relaxed">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-sm text-amber-200 leading-relaxed">
+                          <strong className="font-bold">Exam trap: </strong>{chapter.examTrap}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      )}
+
       {/* TAB 1: PAST PAPERS LIST */}
       {activeTab === 'past_papers' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -185,7 +305,7 @@ export const MDCATHubScreen: React.FC<MDCATHubScreenProps> = ({
                   {paper.conductingBody}
                 </h3>
                 <p className="text-xs text-[#cdc2d7] mb-3">
-                  Full standard paper containing {paper.totalQuestions} questions with step-by-step verified answer keys.
+                  Sample questions in the style of the {paper.totalQuestions}-question paper, with step-by-step rationales.
                 </p>
 
                 {/* Subject count badges */}

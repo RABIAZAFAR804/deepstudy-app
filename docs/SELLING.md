@@ -30,7 +30,7 @@ owner to brand and launch.
 
 - Dashboard with study goals, streaks, focus hours and lecture schedule
 - BSCS Hub: core subjects, cheat sheets, code snippets, downloadable notes
-- MDCAT Hub: weightage, formula sheets, past-paper style MCQs with
+- MDCAT Hub with original chapter-wise notes (30 chapters across Biology, Chemistry, Physics, English & Logic): weightage, formula sheets, past-paper style MCQs with
   rationales and timed practice scoring
 - MS & PhD Hub: research resources, methodology and thesis guidance
 - YouTube Hub with curated lecture channels and playlists
@@ -80,7 +80,7 @@ sellable student product, or rebrand it for any exam market.
 - [ ] Decide: exclusive sale (you stop using/selling it) or non-exclusive
       licence (you may sell copies) — say which in the listing
 - [ ] Set the asking price in USD (fixed, minimum, or negotiable)
-- [ ] Upload screenshots: Dashboard, AI Tools, BSCS Hub, MDCAT Hub, Blog
+- [ ] Upload screenshots: Dashboard, AI Tools, BSCS Hub, MDCAT Hub with original chapter-wise notes (30 chapters across Biology, Chemistry, Physics, English & Logic), Blog
       (listings with screenshots are approved faster) + a square logo
       (export `public/icon.svg` at 512×512 PNG, or use the PNG Muse sent in chat)
 - [ ] Create the SideProjectors account and submit under **Sell**
